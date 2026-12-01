@@ -12,12 +12,12 @@ The rest of this page describes the specific options present in each config file
 
 This configuration file controls the pipeline's main RUN workflow. Its options are as follows:
 
-- `params.mode = "run"` [str]: This instructs the pipeline to execute the [core run workflow](./workflows/run.nf).
+- `params.mode = "run"` [str]: This instructs the pipeline to execute the [core run workflow](../workflows/run.nf).
 - `params.platform` [str] = The sequencing platform that generated the data. Currently only `illumina`, `aviti`, and `ont` are fully implemented.
 - `params.base_dir` [str]: Path to the parent directory for the pipeline working and output directories.
 - `params.ref_dir` [str]: Path to the directory containing the outputs of the [`index` workflow](./index.md).
 - `params.sample_sheet` [str]: Path to the [sample sheet](./usage.md#11-the-sample-sheet) used for the pipeline run.
-- `params.adapters` [str]: Path to the adapter file for adapter trimming (default [`ref/adapters.fasta`](./ref/adapters.fasta).
+- `params.adapters` [str]: Path to the adapter file for adapter trimming (default [`ref/adapters.fasta`](../ref/adapters.fasta)).
 - `params.sortmerna_ref` [str]: Path to the SortMeRNA reference FASTA for the ribosomal screen in taxonomic profiling (non-ONT platforms only; no default). Built, with the index, by `bin/build_sortmerna_index.sh`.
 - `params.sortmerna_index_dir` [str]: Path to the prebuilt SortMeRNA index directory for `params.sortmerna_ref` (non-ONT platforms only; no default). The index is tied to the SortMeRNA version in the pipeline's container.
 - `params.n_reads_profile` [int]: The number of reads per sample to run through taxonomic profiling (default 1 million).
@@ -29,19 +29,19 @@ This configuration file controls the pipeline's main RUN workflow. Its options a
 
 ## Index workflow (`configs/index.config`)
 
-- `params.mode = "index"` [str]: This instructs the pipeline to execute the [index workflow](./workflows/index.nf).
+- `params.mode = "index"` [str]: This instructs the pipeline to execute the [index workflow](../workflows/index.nf).
 - `params.base_dir` [str]: Path to the parent directory for the pipeline working and output directories.
 - `params.taxonomy_url` [str]: URL for the NCBI taxonomy dump to be used in index generation.
 - `params.virus_host_db_url` [str]: URL for Virus-Host DB.
 - `params.human_url` [str]: URL for downloading the human genome in FASTA format, which is used in index construction for contaminant screening.
-- `params.genome_urls` [list(str)]: URLs for downloading other common contaminant genomes.
+- `params.genome_urls` [map(str, str)]: URLs for downloading other common contaminant genomes, each keyed by a name for the genome.
 - `params.ssu_url` [str]: URL for the SILVA SSU reference database, used in ribosomal classification of ONT reads (other platforms use SortMeRNA's own database).
 - `params.lsu_url` [str]: URL for the SILVA LSU reference database, used in ribosomal classification of ONT reads (other platforms use SortMeRNA's own database).
-- `params.host_taxon_db` [str]: Path to a TSV mapping host taxon names to taxids (default: [`ref/host-taxa.tsv`](./ref/host-taxa.tsv).
-- `params.host_infection_overrides` [str]: Path to a JSON file of manual per-taxid host-group overrides forcing `MATCH` (status=1) in the annotated virus DB (default: [`ref/host-infection-overrides.json`](./ref/host-infection-overrides.json)). Each entry lists a viral `taxid` and the `hosts` (names from `params.host_taxon_db`) for which it should be force-included; only the listed taxon is marked directly, with descendants and ancestors picking up their statuses through the normal propagation phases (i.e. the override behaves like a direct Virus-Host DB match). The override is applied after `params.viral_taxids_exclude_hard` so includes win on conflict at the override target. Use to repair taxa that upstream Virus-Host DB misses or misannotates. See [`docs/annotation.md`](./annotation.md) for where in the algorithm the override is applied.
-- `params.contaminants` [str]: Path to a local file containing other contaminant genomes to exclude during contaminant filtering (default [`ref/contaminants.fasta.gz`](./ref/contaminants.fasta.gz).
-- `params.adapters` [str]: Path to the adapter file for adapter masking during reference DB generation (default [`ref/adapters.fasta`](./ref/adapters.fasta).
-- `params.genome_patterns_exclude` [str]: Path to a text file specifying string patterns to hard-exclude genomes during viral genome DB generation (e.g. transgenic sequences) (default [`ref/hv_patterns_exclude.txt`](./ref/hv_patterns_exclude.txt).
+- `params.host_taxon_db` [str]: Path to a TSV mapping host taxon names to taxids (default: [`ref/host-taxa.tsv`](../ref/host-taxa.tsv)).
+- `params.host_infection_overrides` [str]: Path to a JSON file of manual per-taxid host-group overrides forcing `MATCH` (status=1) in the annotated virus DB (default: [`ref/host-infection-overrides.json`](../ref/host-infection-overrides.json)). Each entry lists a viral `taxid` and the `hosts` (names from `params.host_taxon_db`) for which it should be force-included; only the listed taxon is marked directly, with descendants and ancestors picking up their statuses through the normal propagation phases (i.e. the override behaves like a direct Virus-Host DB match). The override is applied after `params.viral_taxids_exclude_hard` so includes win on conflict at the override target. Use to repair taxa that upstream Virus-Host DB misses or misannotates. See [`docs/annotation.md`](./annotation.md) for where in the algorithm the override is applied.
+- `params.contaminants` [str]: Path to a local FASTA of other contaminant sequences, added to the contaminant indexes (default [`ref/contaminants.fasta.gz`](../ref/contaminants.fasta.gz)); see [index.md](./index.md).
+- `params.adapters` [str]: Path to the adapter file for adapter masking during reference DB generation (default [`ref/adapters.fasta`](../ref/adapters.fasta)).
+- `params.genome_patterns_exclude` [str]: Path to a text file specifying string patterns to hard-exclude genomes during viral genome DB generation (e.g. transgenic sequences) (default [`ref/hv_patterns_exclude.txt`](../ref/hv_patterns_exclude.txt)).
 - `params.kraken_db` [str]: Path to pre-generated Kraken2 reference database (we use the PlusPF database by default, which adds protozoa and fungi over Standard)
 - `params.blast_db_name` [str]: The BLAST database to download for validating taxonomic assignments with BLAST — either an `update_blastdb.pl` name (e.g. `core_nt`) or an `http(s)` `.tar.gz` URL (used for CI tests). INDEX publishes it under a fixed `results/blast_db/` directory with a `blast_db` alias. Neither RUN nor DOWNSTREAM in this version uses it; only the uncalled `VALIDATE_VIRAL_ASSIGNMENTS` subworkflow does.
 - `params.assembly_source` [str]: Assembly source for downloading viral genomes via NCBI datasets CLI. Valid values: `"genbank"`, `"refseq"`, or `"all"`. Default: `"all"`.
