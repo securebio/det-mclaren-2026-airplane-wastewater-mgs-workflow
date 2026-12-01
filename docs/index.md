@@ -6,6 +6,7 @@ Key [inputs](./config.md) to the index workflow include:
 - A TSV specifying names and taxonomic IDs (taxids) for host taxa for which to search for vertebrate-infecting viruses[^vertebrate].
 - A URL linking to a suitable Kraken2 database for taxonomic profiling (typically the [latest release](https://benlangmead.github.io/aws-indexes/k2) of the `k2_pluspf` database).
 - URLS for up-to-date releases of reference genomes for various common contaminant species that can confound the identification of vertebrate viral reads (currently [human](https://www.ncbi.nlm.nih.gov/datasets/genome/?taxon=9606), [cow](https://www.ncbi.nlm.nih.gov/datasets/genome/?taxon=9913), [pig](https://www.ncbi.nlm.nih.gov/datasets/genome/?taxon=9823), [carp](https://www.ncbi.nlm.nih.gov/datasets/genome/?taxon=7962)[^carp], [mouse](https://www.ncbi.nlm.nih.gov/datasets/genome/?taxon=10090), [*E. coli*](https://www.ncbi.nlm.nih.gov/datasets/genome/?taxon=562)).
+- A local FASTA of other contaminant sequences (`params.contaminants`, default [`ref/contaminants.fasta.gz`](../ref/contaminants.fasta.gz)), which holds vectors, synthetic constructs and a *Klebsiella pneumoniae* genome.
 - URLs to sequence databases for small and large ribosomal subunits from [SILVA](https://www.arb-silva.de/download/arb-files/).
 - Up-to-date links to [VirusHostDB](https://www.genome.jp/virushostdb) and [NCBI Taxonomy](https://ftp.ncbi.nlm.nih.gov/pub/taxonomy/taxdump_archive/).
 
@@ -15,7 +16,7 @@ Key [inputs](./config.md) to the index workflow include:
 
 Given these inputs, the index workflow:
 - Generates a TSV of viral taxa, incorporating taxonomic information from NCBI, and annotates each taxon with infection status for each host taxon of interest (using Virus-Host-DB).
-- Makes Minimap2 and Bowtie2 indices from (1) all vertebrate-infecting viral genomes in Genbank[^genbank], (2) the human genome, (3) common non-human contaminants, plus BBMap indices for (2) and (3).
+- Makes Minimap2 and Bowtie2 indices from (1) all vertebrate-infecting viral genomes in Genbank[^genbank], (2) the human genome, (3) the non-human contaminant genomes, concatenated with the local `params.contaminants` file, plus BBMap indices for (2) and (3).
 - Builds a [Nucleaze](https://github.com/jackdougle/nucleaze) k-mer index over the same set of vertebrate-infecting viral genomes. In contrast to Minimap2 and Bowtie2 indices, however, it uses BBDuk to N-mask any k-mer shared with the human genome (CHM13).
 - Downloads and extracts local copies of (1) the BLAST nt database (not used by RUN or DOWNSTREAM in this version), (2) the specified Kraken2 DB, (3) the SILVA rRNA reference files.
 - Makes a Minimap2 index from the joined SILVA rRNA reference files.
